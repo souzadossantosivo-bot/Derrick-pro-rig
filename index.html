@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DerrickPro - App do Torrista</title>
+<style>
+  :root {
+    --bg-dark: #0b1220;
+    --bg-grad: radial-gradient(circle at 20% 0%, #1e293b 0%, #0b1220 55%);
+    --card-bg: rgba(30, 41, 59, 0.75);
+    --card-border: rgba(148, 163, 184, 0.18);
+    --primary: #f59e0b;
+    --primary-glow: rgba(245, 158, 11, 0.35);
+    --primary-hover: #d97706;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --danger: #ef4444;
+    --success: #10b981;
+    --info: #38bdf8;
+    --purple: #a855f7;
+    --border: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+  body { background: var(--bg-grad); background-attachment: fixed; color: var(--text-main); padding-bottom: 90px; min-height: 100vh; }
+
+  header {
+    background: rgba(2, 6, 23, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 14px 16px;
+    border-bottom: 2px solid var(--primary);
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  header h1 { font-size: 1.15rem; color: var(--primary); letter-spacing: 1px; text-shadow: 0 0 16px var(--primary-glow); }
+
+  .badge-offline {
+    background: linear-gradient(135deg, #10b981, #059669); color: #000;
+    font-size: 0.65rem; font-weight: 800; padding: 4px 10px;
+    border-radius: 20px; letter-spacing: 0.5px;
+    box-shadow: 0 0 12px rgba(16,185,129,0.5);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+  .tabs {
+    display: flex; overflow-x: auto;
+    background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border); scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 1; padding: 14px 8px; background: none; border: none;
+    color: var(--text-muted); font-weight: 600; font-size: 0.75rem;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    white-space: nowrap; transition: all 0.25s ease; min-width: 85px;
+  }
+
+  .tab-btn.active {
+    color: var(--primary); border-bottom-color: var(--primary);
+    background: linear-gradient(180deg, rgba(245,158,11,0.12), transparent);
+    text-shadow: 0 0 10px var(--primary-glow);
+  }
+
+  .container { padding: 16px; max-width: 700px; margin: 0 auto; animation: fadeIn 0.35s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.35s ease; }
+
+  .card {
+    background: var(--card-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(0,0,0,0.5), 0 0 0 1px var(--primary-glow); }
+
+  .card h2 {
+    font-size: 0.98rem; color: var(--primary);
+    margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    padding-bottom: 8px; letter-spacing: 0.3px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  .form-group { margin-bottom: 12px; }
+
+  label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+
+  input, select {
+    width: 100%; padding: 11px 12px; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(11, 18, 32, 0.9);
+    color: var(--text-main); font-size: 1rem; transition: all 0.2s ease;
+  }
+
+  input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+  .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 8px; transition: all 0.2s ease; letter-spacing: 0.3px; }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; box-shadow: 0 4px 16px var(--primary-glow); }
+  .btn-primary:hover { box-shadow: 0 6px 22px var(--primary-glow); }
+  .btn-danger  { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #000; }
+  .btn-counter { padding: 13px; font-size: 1rem; background: #334155; color: white; }
+
+  .result-box {
+    background: rgba(2, 6, 23, 0.85); border-left: 4px solid var(--primary);
+    padding: 14px; border-radius: 10px; margin-top: 14px; animation: fadeIn 0.3s ease;
+  }
+
+  .result-item {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 0.9rem; gap: 10px;
+  }
+  .result-item:last-child { margin-bottom: 0; }
+
+  .result-val { font-weight: 800; color: var(--primary); font-size: 1rem; text-align: right; }
+  .result-val.success { color: var(--success); }
+  .result-val.danger  { color: var(--danger); }
+  .result-val.info    { color: var(--info); }
+  .result-val.purple  { color: var(--purple); }
+
+  .vol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+
+  .vol-card {
+    background: rgba(2, 6, 23, 0.85); border-radius: 12px;
+    padding: 16px 12px; border: 1px solid var(--border);
+    text-align: center; transition: all 0.2s ease;
+    position: relative; overflow: hidden;
+  }
+
+  .vol-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .vol-card.anular::before   { background: linear-gradient(90deg, #38bdf8, #0284c7); }
+  .vol-card.coluna::before   { background: linear-gradient(90deg, #10b981, #059669); }
+  .vol-card.total::before    { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .vol-card.aco::before      { background: linear-gradient(90deg, #a855f7, #7c3aed); }
+
+  .vol-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+  .vol-card .vol-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin-bottom: 8px; }
+
+  .vol-card .vol-value { font-size: 1.6rem; font-weight: 900; font-family: 'Courier New', monospace; line-height: 1.1; }
+
+  .vol-card.anular .vol-value { color: var(--info); }
+  .vol-card.coluna .vol-value { color: var(--success); }
+  .vol-card.total  .vol-value { color: var(--primary); }
+  .vol-card.aco    .vol-value { color: var(--purple); }
+
+  .vol-card .vol-unit { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-top: 4px; }
+  .vol-card .vol-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.4; }
+
+  .stand-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(11, 18, 32, 0.7); padding: 12px 14px;
+    border-radius: 11px; margin-bottom: 10px;
+    border: 1px solid var(--border); transition: border-color 0.2s;
+  }
+  .stand-row:hover { border-color: var(--primary); }
+  .stand-row small { font-size: 0.7rem; }
+  .stand-controls { display: flex; align-items: center; gap: 8px; }
+  .stand-controls button {
+    width: 40px; height: 40px; border-radius: 9px; border: none;
+    font-size: 1.3rem; font-weight: 800; cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stand-controls button:active { transform: scale(0.9); }
+  .btn-minus { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; box-shadow: 0 3px 10px rgba(239,68,68,0.4); }
+  .btn-plus  { background: linear-gradient(135deg, #10b981, #059669); color: black; box-shadow: 0 3px 10px rgba(16,185,129,0.4); }
+  .stand-count { font-size: 1.25rem; font-weight: 800; min-width: 44px; text-align: center; color: var(--primary); text-shadow: 0 0 8px var(--primary-glow); }
+
+  .tank-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(11, 18, 32, 0.7); padding: 12px 14px;
+    border-radius: 11px; margin-bottom: 10px;
+    border: 1px solid var(--border); gap: 12px;
+    flex-wrap: wrap; transition: border-color 0.2s;
+  }
+  .tank-row:hover { border-color: var(--primary); }
+  .tank-controls { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+  .tank-controls input[type="range"] {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary) 100%, #334155 100%);
+    outline: none; padding: 0; cursor: pointer;
+  }
+  .tank-controls input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--primary); cursor: pointer;
+    box-shadow: 0 0 10px var(--primary-glow); border: 2px solid #fff;
+  }
+  .tank-pct { font-size: 0.85rem; font-weight: 700; color: var(--primary); min-width: 42px; text-align: right; }
+  .tank-vol { font-size: 0.9rem; font-weight: 800; color: var(--success); min-width: 72px; text-align: right; }
+
+  .check-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.2s; border-radius: 6px;
+  }
+  .check-item:hover { background: rgba(245,158,11,0.05); }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--primary); cursor: pointer; }
+  .check-item span { font-size: 0.9rem; transition: color 0.2s, text-decoration 0.2s; }
+  .check-item input:checked + span { color: var(--text-muted); text-decoration: line-through; }
+
+  .alert-gain {
+    background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger);
+    color: #fca5a5; padding: 12px; border-radius: 10px;
+    margin-top: 12px; display: none; font-weight: 700;
+    text-align: center; animation: shake 0.4s ease;
+  }
+  .alert-gain.show { display: block; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  .alert-ok {
+    background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success);
+    color: #6ee7b7; padding: 12px; border-radius: 10px;
+    margin-top: 12px; display: none; font-weight: 700; text-align: center;
+  }
+  .alert-ok.show { display: block; }
+
+  .hint { font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+  .sub-title { font-size: 0.82rem; color: var(--info); font-weight: 700; margin: 14px 0 8px; letter-spacing: 0.5px; }
+
+  .tally-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.78rem; }
+  .tally-table th, .tally-table td { padding: 6px 5px; text-align: left; border-bottom: 1px solid var(--border); }
+  .tally-table th { color: var(--primary); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.3px; }
+  .tally-table td { color: var(--text-main); }
+  .tally-table tr:hover td { background: rgba(245,158,11,0.05); }
+  .tally-table .num { text-align: right; font-family: 'Courier New', monospace; font-weight: 600; }
+  .tally-table .btn-rm { background: var(--danger); color: #fff; border: none; border-radius: 5px; width: 24px; height: 24px; font-weight: 900; cursor: pointer; font-size: 0.8rem; }
+  .tally-total-row { background: rgba(245,158,11,0.08); font-weight: 800; color: var(--primary); }
+  .tally-total-row td { color: var(--primary); padding: 10px 5px; }
+
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .frac-box {
+    background: rgba(168, 85, 247, 0.1);
+    border: 1px solid var(--purple);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 12px;
+  }
+
+  .frac-box .sub-title { color: var(--purple); margin-top: 0; }
+
+  @media (max-width: 480px) {
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .vol-grid { grid-template-columns: 1fr; }
+    .vol-card .vol-value { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛠️ DERRICK PRO</h1>
+  <span class="badge-offline">OFFLINE PRONTO</span>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="openTab('volumes', this)">🧮 Volumes</button>
+  <button class="tab-btn" onclick="openTab('estaleiro', this)">🏗️ Estaleiro</button>
+  <button class="tab-btn" onclick="openTab('tally', this)">📋 Tally</button>
+  <button class="tab-btn" onclick="openTab('tanques', this)">🛢️ Tanques</button>
+  <button class="tab-btn" onclick="openTab('bombas', this)">⚙️ Bombas</button>
+  <button class="tab-btn" onclick="openTab('retorno', this)">⏱️ Retorno</button>
+  <button class="tab-btn" onclick="openTab('reologia', this)">🌀 Reologia</button>
+  <button class="tab-btn" onclick="openTab('fluidos', this)">🧪 Fluidos</button>
+  <button class="tab-btn" onclick="openTab('torque', this)">🔧 Torque</button>
+  <button class="tab-btn" onclick="openTab('hse', this)">🦺 HSE</button>
+</div>
+
+<div class="container">
+
+  <!-- VOLUMES -->
+  <div id="volumes" class="section active">
+    <div class="card">
+      <h2>🧮 Cálculo de Volumes (Anular, Coluna, Total)</h2>
+      <p class="hint" style="margin-bottom:12px;">Preencha os diâmetros e a profundidade para calcular os volumes instantaneamente.</p>
+      <div class="grid-2">
+        <div class="form-group"><label>ID Poço / Revest. (pol)</label><input type="number" id="vol-id-poco" value="8.5" step="0.001" oninput="calcVolumes()"></div>
+        <div class="form-group"><label>OD Coluna / DP (pol)</label><input type="number" id="vol-od-col" value="5.0" step="0.001" oninput="calcVolumes()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>ID Interno da Coluna (pol)</label><input type="number" id="vol-id-col" value="4.276" step="0.001" oninput="calcVolumes()"></div>
+        <div class="form-group"><label>Profundidade (m)</label><input type="number" id="vol-prof" value="2000" step="10" oninput="calcVolumes()"></div>
+      </div>
+      <div class="vol-grid">
+        <div class="vol-card anular"><div class="vol-label">🌊 Volume Anular</div><div class="vol-value" id="v-anular">0,0</div><div class="vol-unit">bbl</div><div class="vol-sub" id="v-anular-sub">Cap. anular: 0,0000 bbl/ft</div></div>
+        <div class="vol-card coluna"><div class="vol-label">🟢 Volume Coluna</div><div class="vol-value" id="v-coluna">0,0</div><div class="vol-unit">bbl</div><div class="vol-sub" id="v-coluna-sub">Cap. interna: 0,0000 bbl/ft</div></div>
+        <div class="vol-card total"><div class="vol-label">💧 Anular + Coluna</div><div class="vol-value" id="v-total">0,0</div><div class="vol-unit">bbl</div><div class="vol-sub" id="v-total-sub">Volume total circulante</div></div>
+        <div class="vol-card aco"><div class="vol-label">🔩 Volume do Aço</div><div class="vol-value" id="v-aco">0,00</div><div class="vol-unit">bbl</div><div class="vol-sub" id="v-aco-sub">Deslocamento da coluna</div></div>
+      </div>
+      <div class="result-box" style="margin-top:16px;">
+        <p class="sub-title">📏 CAPACIDADES</p>
+        <div class="result-item"><span>Capacidade Anular:</span><span class="result-val info" id="v-cap-anular">—</span></div>
+        <div class="result-item"><span>Capacidade Interna da Coluna:</span><span class="result-val success" id="v-cap-col">—</span></div>
+        <p class="sub-title">💧 VOLUMES EM LITROS</p>
+        <div class="result-item"><span>Volume Anular:</span><span class="result-val info" id="v-anular-l">—</span></div>
+        <div class="result-item"><span>Volume Coluna:</span><span class="result-val success" id="v-coluna-l">—</span></div>
+        <div class="result-item"><span>Volume Total:</span><span class="result-val" id="v-total-l">—</span></div>
+        <p class="sub-title">🔢 EM GALÕES</p>
+        <div class="result-item"><span>Volume Anular:</span><span class="result-val info" id="v-anular-gal">—</span></div>
+        <div class="result-item"><span>Volume Coluna:</span><span class="result-val success" id="v-coluna-gal">—</span></div>
+        <div class="result-item"><span>Volume Total:</span><span class="result-val" id="v-total-gal">—</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcVolumes()">🔄 Recalcular</button>
+      <p class="hint">Fórmulas: Anular = (ID_poço² − OD_col²)/1029,4 × prof_ft | Coluna = ID_col²/1029,4 × prof_ft | Aço = π/4 × (OD² − ID²) × prof × 12/9702</p>
+    </div>
+  </div>
+
+  <!-- ESTALEIRO -->
+  <div id="estaleiro" class="section">
+    <div class="card">
+      <h2>📐 Configuração das Seções (Stands)</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Comp. Médio Seção DP (m)</label><input type="number" id="len-dp" value="28.5" step="0.1" oninput="calcTally()"></div>
+        <div class="form-group"><label>Comp. Médio Seção HWDP/DC (m)</label><input type="number" id="len-dc" value="27.8" step="0.1" oninput="calcTally()"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🎯 Contagem na Mesa (Fingerboard)</h2>
+      <div class="stand-row"><div><strong>Drill Pipe (DP)</strong><br><small style="color:var(--text-muted)">Seções estaleiradas</small></div><div class="stand-controls"><button class="btn-minus" onclick="updateStand('dp', -1)">−</button><span class="stand-count" id="count-dp">0</span><button class="btn-plus" onclick="updateStand('dp', 1)">+</button></div></div>
+      <div class="stand-row"><div><strong>HWDP (Tubos Pesados)</strong><br><small style="color:var(--text-muted)">Seções estaleiradas</small></div><div class="stand-controls"><button class="btn-minus" onclick="updateStand('hwdp', -1)">−</button><span class="stand-count" id="count-hwdp">0</span><button class="btn-plus" onclick="updateStand('hwdp', 1)">+</button></div></div>
+      <div class="stand-row"><div><strong>Comandos (Drill Collars)</strong><br><small style="color:var(--text-muted)">Seções estaleiradas</small></div><div class="stand-controls"><button class="btn-minus" onclick="updateStand('dc', -1)">−</button><span class="stand-count" id="count-dc">0</span><button class="btn-plus" onclick="updateStand('dc', 1)">+</button></div></div>
+      <div class="result-box">
+        <div class="result-item"><span>Total de Seções na Torre:</span><span class="result-val" id="total-stands">0 seções</span></div>
+        <div class="result-item"><span>Comprimento Total Estimado:</span><span class="result-val info" id="total-length">0,0 m</span></div>
+        <div class="result-item"><span>Equivalente em Pés:</span><span class="result-val" id="total-length-ft">0 ft</span></div>
+      </div>
+      <button class="btn btn-danger" onclick="resetStands()" style="margin-top:12px;">🔄 Zerar Contagem</button>
+    </div>
+  </div>
+
+  <!-- TALLY -->
+  <div id="tally" class="section">
+    <div class="card">
+      <h2>📋 Adicionar Tubo ao Tally</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Tipo de Tubo</label>
+          <select id="tl-tipo">
+            <option value="DP">Drill Pipe</option><option value="HWDP">HWDP</option><option value="DC">Drill Collar</option>
+            <option value="CSG">Revestimento</option><option value="TBG">Tubing</option><option value="OUTRO">Outro</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Comprimento Unitário (m)</label><input type="number" id="tl-comp" value="9.14" step="0.01"></div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label>OD (pol)</label><input type="number" id="tl-od" value="5.0" step="0.001"></div>
+        <div class="form-group"><label>ID (pol)</label><input type="number" id="tl-id" value="4.276" step="0.001"></div>
+        <div class="form-group"><label>Peso (lb/ft)</label><input type="number" id="tl-peso" value="19.5" step="0.1"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Pescoço de Pescaria - OD (pol)</label><input type="number" id="tl-neck-od" value="4.5" step="0.001"></div>
+        <div class="form-group"><label>Pescoço de Pescaria - ID (pol)</label><input type="number" id="tl-neck-id" value="3.0" step="0.001"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Quantidade (unid.)</label><input type="number" id="tl-qtd" value="1" min="1" step="1"></div>
+        <div class="form-group"><label>Posição (opcional)</label><input type="text" id="tl-pos" placeholder="Ex: 1-10, topo, fundo"></div>
+      </div>
+      <button class="btn btn-success" onclick="addTubo()">➕ Adicionar ao Tally</button>
+      <button class="btn btn-counter" onclick="limparTally()" style="margin-top:8px;">🗑️ Limpar Tudo</button>
+    </div>
+    <div class="card">
+      <h2>📊 Tally da Coluna</h2>
+      <div class="scroll-x">
+        <table class="tally-table">
+          <thead><tr><th>#</th><th>Tipo</th><th class="num">Comp.(m)</th><th class="num">Qtd</th><th class="num">OD</th><th class="num">ID</th><th class="num">Peso<br>lb/ft</th><th class="num">Neck<br>OD</th><th class="num">Neck<br>ID</th><th class="num">Total<br>(m)</th><th></th></tr></thead>
+          <tbody id="tally-body"><tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:20px;">Nenhum tubo adicionado.</td></tr></tbody>
+          <tfoot id="tally-foot"></tfoot>
+        </table>
+      </div>
+      <div class="result-box" style="margin-top:14px;">
+        <div class="result-item"><span>Comprimento Total da Coluna:</span><span class="result-val" id="tl-total-m">0,00 m</span></div>
+        <div class="result-item"><span>Comprimento em Pés:</span><span class="result-val info" id="tl-total-ft">0 ft</span></div>
+        <div class="result-item"><span>Peso Total da Coluna:</span><span class="result-val success" id="tl-total-peso">0 lb</span></div>
+        <div class="result-item"><span>Volume Interno Total:</span><span class="result-val" id="tl-total-vol-int">0,00 bbl</span></div>
+        <div class="result-item"><span>Volume Deslocado (aço):</span><span class="result-val purple" id="tl-total-vol-aco">0,00 bbl</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TANQUES -->
+  <div id="tanques" class="section">
+    <div class="card">
+      <h2>🛢️ Tanques Fixos do Rig</h2>
+      <p class="hint" style="margin-bottom:10px;">Ajuste o nível de cada tanque arrastando o slider.</p>
+      <div class="tank-row"><div><strong>TQ-01</strong><br><small style="color:var(--text-muted)">44 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank1-lvl" oninput="updateTank(1)"><span class="tank-pct" id="tank1-pct">100%</span><span class="tank-vol" id="tank1-vol">44,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-02</strong><br><small style="color:var(--text-muted)">50 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank2-lvl" oninput="updateTank(2)"><span class="tank-pct" id="tank2-pct">100%</span><span class="tank-vol" id="tank2-vol">50,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-03</strong><br><small style="color:var(--text-muted)">70 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank3-lvl" oninput="updateTank(3)"><span class="tank-pct" id="tank3-pct">100%</span><span class="tank-vol" id="tank3-vol">70,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-04</strong><br><small style="color:var(--text-muted)">70 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank4-lvl" oninput="updateTank(4)"><span class="tank-pct" id="tank4-pct">100%</span><span class="tank-vol" id="tank4-vol">70,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-05</strong><br><small style="color:var(--text-muted)">70 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank5-lvl" oninput="updateTank(5)"><span class="tank-pct" id="tank5-pct">100%</span><span class="tank-vol" id="tank5-vol">70,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-06</strong><br><small style="color:var(--text-muted)">80 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank6-lvl" oninput="updateTank(6)"><span class="tank-pct" id="tank6-pct">100%</span><span class="tank-vol" id="tank6-vol">80,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-07</strong><br><small style="color:var(--text-muted)">80 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank7-lvl" oninput="updateTank(7)"><span class="tank-pct" id="tank7-pct">100%</span><span class="tank-vol" id="tank7-vol">80,0 bbl</span></div></div>
+      <div class="tank-row"><div><strong>TQ-08</strong><br><small style="color:var(--text-muted)">60 bbl</small></div><div class="tank-controls"><input type="range" min="0" max="100" value="100" id="tank8-lvl" oninput="updateTank(8)"><span class="tank-pct" id="tank8-pct">100%</span><span class="tank-vol" id="tank8-vol">60,0 bbl</span></div></div>
+
+      <div class="result-box" style="margin-top:14px;">
+        <div class="result-item"><span>Capacidade Total Instalada:</span><span class="result-val" id="tanks-cap-total">524,0 bbl</span></div>
+        <div class="result-item"><span>Volume Total Atual:</span><span class="result-val success" id="tanks-vol-total">524,0 bbl</span></div>
+        <div class="result-item"><span>Espaço Livre Total:</span><span class="result-val info" id="tanks-vol-livre">0,0 bbl</span></div>
+        <div class="result-item"><span>Nível Médio:</span><span class="result-val" id="tanks-nivel-medio">100%</span></div>
+      </div>
+      <button class="btn btn-danger" onclick="resetTanks()" style="margin-top:12px;">🔄 Encher Todos (100%)</button>
+      <button class="btn btn-counter" onclick="zerarTanks()" style="margin-top:8px;">⛔ Zerar Todos (0%)</button>
+    </div>
+    <div class="card">
+      <h2>📊 Cálculo Rápido (Genérico)</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Nº de Tanques Ativos</label><input type="number" id="tq-qtd" value="8" min="1" max="12" step="1" oninput="calcTanques()"></div>
+        <div class="form-group"><label>Volume Médio por Tanque (bbl)</label><input type="number" id="tq-vol" value="65.5" step="1" oninput="calcTanques()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Nível Atual (%)</label><input type="number" id="tq-nivel" value="75" min="0" max="100" step="1" oninput="calcTanques()"></div>
+        <div class="form-group"><label>Ganho/Perda Limite (bbl)</label><input type="number" id="tq-limite" value="10" step="1" oninput="calcTanques()"></div>
+      </div>
+      <div class="form-group"><label>Volume Anterior Registrado (bbl)</label><input type="number" id="tq-prev" value="360" step="1" oninput="calcTanques()"></div>
+      <button class="btn btn-primary" onclick="calcTanques()">Calcular Volume</button>
+      <div id="res-tanques" class="result-box" style="display:none;">
+        <div class="result-item"><span>Volume Teórico Total:</span><span class="result-val" id="tq-total">—</span></div>
+        <div class="result-item"><span>Volume Atual (nível):</span><span class="result-val info" id="tq-atual">—</span></div>
+        <div class="result-item"><span>Variação (Ganho/Perda):</span><span class="result-val" id="tq-var">—</span></div>
+        <div class="result-item"><span>Espaço Livre:</span><span class="result-val" id="tq-livre">—</span></div>
+      </div>
+      <div id="alert-tanque" class="alert-gain">⚠️ GANHO OU PERDA ACIMA DO LIMITE — VERIFICAR POÇO!</div>
+      <div id="ok-tanque" class="alert-ok">✅ Volume estabilizado dentro do limite.</div>
+    </div>
+  </div>
+
+  <!-- BOMBAS -->
+  <div id="bombas" class="section">
+    <div class="card">
+      <h2>⚙️ Cálculo de Bombas (Triplex)</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Diâmetro da Camisa (pol)</label><input type="number" id="bp-diam" value="6.5" step="0.125" oninput="calcBombas()"></div>
+        <div class="form-group"><label>Curso (pol)</label><input type="number" id="bp-curso" value="12" step="0.5" oninput="calcBombas()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>SPM (golpes/min)</label><input type="number" id="bp-spm" value="120" step="5" oninput="calcBombas()"></div>
+        <div class="form-group"><label>Eficiência Volumétrica (%)</label><input type="number" id="bp-ef" value="95" min="1" max="100" step="1" oninput="calcBombas()"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcBombas()">Calcular Vazão</button>
+      <div id="res-bombas" class="result-box" style="display:none;">
+        <div class="result-item"><span>Deslocamento por Golpe:</span><span class="result-val" id="bp-desc">—</span></div>
+        <div class="result-item"><span>Vazão Teórica:</span><span class="result-val info" id="bp-vazao">—</span></div>
+        <div class="result-item"><span>Vazão Real (c/ eficiência):</span><span class="result-val success" id="bp-vazao-real">—</span></div>
+        <div class="result-item"><span>Tempo p/ 1 bbl:</span><span class="result-val" id="bp-tempo-bbl">—</span></div>
+      </div>
+      <p class="hint">Fórmula triplex: Q = (π/4 × D² × L × 3 × SPM × Ef) / 9702 → resultado em bbl/min</p>
+    </div>
+  </div>
+
+  <!-- RETORNO -->
+  <div id="retorno" class="section">
+    <div class="card">
+      <h2>⏱️ Tempo de Retorno (Lag Time)</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>ID Poço / Revest. (pol)</label><input type="number" id="lag_id" value="8.5" step="0.125" oninput="calcRetorno()"></div>
+        <div class="form-group"><label>OD Coluna / DP (pol)</label><input type="number" id="lag_od" value="5.0" step="0.125" oninput="calcRetorno()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>ID Interno da Coluna (pol)</label><input type="number" id="lag_id_col" value="4.276" step="0.001" oninput="calcRetorno()"></div>
+        <div class="form-group"><label>Profundidade (m)</label><input type="number" id="lag_prof" value="2000" step="10" oninput="calcRetorno()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Vazão Bomba (gpm)</label><input type="number" id="lag_gpm" value="450" step="10" oninput="calcRetorno()"></div>
+        <div class="form-group"><label>Densidade do Aço (lb/gal)</label><input type="number" id="lag_aco" value="65.5" step="0.1" oninput="calcRetorno()"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcRetorno()">Calcular Tempo de Retorno</button>
+      <div id="res-retorno" class="result-box" style="display:none;">
+        <p class="sub-title">⏱️ TEMPOS (min)</p>
+        <div class="result-item"><span>Lag Time Anular (retorno):</span><span class="result-val success" id="rt-lag-anular">—</span></div>
+        <div class="result-item"><span>Tempo de Descida (coluna):</span><span class="result-val info" id="rt-lag-col">—</span></div>
+        <div class="result-item"><span>Ciclo Completo:</span><span class="result-val" id="rt-lag-ciclo">—</span></div>
+        <p class="sub-title">🔢 STROKES</p>
+        <div class="result-item"><span>Strokes Anular:</span><span class="result-val" id="rt-stk-anular">—</span></div>
+        <div class="result-item"><span>Strokes Ciclo Completo:</span><span class="result-val" id="rt-stk-ciclo">—</span></div>
+      </div>
+      <p class="hint">Para volumes completos, consulte a aba 🧮 Volumes.</p>
+    </div>
+  </div>
+
+  <!-- REOLOGIA -->
+  <div id="reologia" class="section">
+    <div class="card">
+      <h2>🌀 Reologia Fann 35 (API RP 13B)</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Leitura 600 rpm</label><input type="number" id="r600" value="58" step="1"></div>
+        <div class="form-group"><label>Leitura 300 rpm</label><input type="number" id="r300" value="36" step="1"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Leitura 200 rpm</label><input type="number" id="r200" value="28" step="1"></div>
+        <div class="form-group"><label>Leitura 100 rpm</label><input type="number" id="r100" value="18" step="1"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Leitura 6 rpm</label><input type="number" id="r6" value="8" step="1"></div>
+        <div class="form-group"><label>Leitura 3 rpm</label><input type="number" id="r3" value="6" step="1"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcReologia()">Calcular Parâmetros</button>
+      <div id="res_reo" class="result-box" style="display:none;">
+        <p class="sub-title">📊 MODELO BINGHAM</p>
+        <div class="result-item"><span>Viscosidade Aparente (AV):</span><span class="result-val" id="reo-av">—</span></div>
+        <div class="result-item"><span>Viscosidade Plástica (PV):</span><span class="result-val success" id="reo-pv">—</span></div>
+        <div class="result-item"><span>Ponto de Escoamento (YP):</span><span class="result-val info" id="reo-yp">—</span></div>
+        <p class="sub-title">🌊 MODELO POWER LAW</p>
+        <div class="result-item"><span>Índice n:</span><span class="result-val" id="reo-n">—</span></div>
+        <div class="result-item"><span>Índice K:</span><span class="result-val" id="reo-k">—</span></div>
+        <div class="result-item"><span>Classificação:</span><span class="result-val" id="reo-classif">—</span></div>
+        <p class="sub-title">🧴 GEL (Thixotropia)</p>
+        <div class="result-item"><span>Gel 10s (3 rpm):</span><span class="result-val" id="reo-gel10s">—</span></div>
+        <div class="result-item"><span>Gel 10min (6 rpm):</span><span class="result-val" id="reo-gel10m">—</span></div>
+        <div class="result-item"><span>Razão Gel:</span><span class="result-val" id="reo-gel-ratio">—</span></div>
+        <p class="sub-title">🔬 EXTRAS</p>
+        <div class="result-item"><span>Viscosidade Efetiva @300rpm:</span><span class="result-val" id="reo-ev">—</span></div>
+        <div class="result-item"><span>YP / PV Ratio:</span><span class="result-val" id="reo-yp-pv">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLUIDOS -->
+  <div id="fluidos" class="section">
+
+    <!-- COMBATE A KICK (KILL SHEET) — ATUALIZADO COM FÓRMULAS EBS -->
+    <div class="card">
+      <h2>⚠️ Combate a Kick (Kill Sheet)</h2>
+      
+      <p class="sub-title" style="color: var(--info);">1. DADOS DO POÇO E EQUIPAMENTO</p>
+      <div class="grid-2">
+        <div class="form-group"><label>Lama Original - PM (ppg)</label><input type="number" id="kc_mw" value="9.6" step="0.1" oninput="calcKill()"></div>
+        <div class="form-group"><label>TVD do Poço (m)</label><input type="number" id="kc_tvd" value="2500" step="10" oninput="calcKill()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>SIDPP (psi)</label><input type="number" id="kc_sidpp" value="420" step="10" oninput="calcKill()"></div>
+        <div class="form-group"><label>SCR - Pressão Reduzida (psi)</label><input type="number" id="kc_scr" value="650" step="10" oninput="calcKill()"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Pressão Teste BOP - Pt.BOP (psi)</label><input type="number" id="kc_ptbop" value="1500" step="10" oninput="calcKill()"></div>
+        <div class="form-group"><label>Pmax Revestimento - Pmax,csg (psi)</label><input type="number" id="kc_pmaxcsg" value="1500" step="10" oninput="calcKill()"></div>
+      </div>
+
+      <p class="sub-title" style="color: var(--purple);">2. MASSA ESPERADA DE FRATURA (PF)</p>
+      <div class="grid-2">
+        <div class="form-group"><label>PF - Massa de Fratura (ppg)</label><input type="number" id="kc_pf" value="15" step="0.1" oninput="calcKill()"></div>
+        <div class="form-group"><label>Prof. Sapato - Dv,csg (m)</label><input type="number" id="kc_sapato" value="293.04" step="0.1" oninput="calcKill()"></div>
+      </div>
+
+      <button class="btn btn-danger" onclick="calcKill()">🚨 Calcular Lama de Matar</button>
+
+      <div id="res_kill" class="result-box" style="display:none; border-left-color: var(--danger);">
+        <p class="sub-title" style="color: var(--danger);">3. CÁLCULO DA LAMA DE MATAR</p>
+        <div class="result-item"><span>TVD:</span><span class="result-val" id="k-tvd">—</span></div>
+        <div class="result-item"><span>Gradiente Original:</span><span class="result-val" id="k-grad-orig">—</span></div>
+        <div class="result-item"><span>Pressão de Fundo (BHP):</span><span class="result-val danger" id="k-bhp">—</span></div>
+        <div class="result-item"><span>Gradiente de Kill:</span><span class="result-val" id="k-grad-kill">—</span></div>
+        <div class="result-item"><span>Peso da Lama de Matar (MW_kill):</span><span class="result-val success" id="k-mw-kill">—</span></div>
+        <div class="result-item"><span>Aumento de Peso:</span><span class="result-val info" id="k-aumento">—</span></div>
+        <div class="result-item"><span>ICP (Inicial):</span><span class="result-val" id="k-icp">—</span></div>
+        <div class="result-item"><span>FCP (Final):</span><span class="result-val" id="k-fcp">—</span></div>
+
+        <!-- BLOCO DE FRATURA E CHOKE (EBS) -->
+        <div id="frac-block" class="frac-box" style="display:none;">
+          <p class="sub-title">4. LIMITES DE PRESSÃO NO CHOKE (EBS)</p>
+          
+          <div class="result-item" style="margin-bottom:10px;">
+            <span>Máx. Pressão no Choke (Equipamento):</span>
+            <span class="result-val info" id="frac-pmax-eq">—</span>
+          </div>
+          <p class="hint" style="margin-top:0;margin-bottom:10px;">Min( Pt.BOP ; Pmax,csg )</p>
+
+          <div class="result-item" style="margin-bottom:10px;">
+            <span>Máx. Pressão no Choke (Fratura):</span>
+            <span class="result-val purple" id="frac-pmax-fratura">—</span>
+          </div>
+          <p class="hint" style="margin-top:0;margin-bottom:10px;">0,17 × ( PF − PM ) × Dv,csg</p>
+
+          <div class="result-item"><span>Status vs Fratura:</span><span class="result-val" id="frac-status">—</span></div>
+        </div>
+      </div>
+
+      <div id="alert-kill" class="alert-gain">⚠️ PESO DE KILL EXCEDE A PRESSÃO DE FRATURA — RISCO DE PERDA DE CIRCULAÇÃO!</div>
+      <div id="ok-kill" class="alert-ok">✅ Peso de kill dentro da margem de segurança da fratura.</div>
+    </div>
+
+    <!-- WEIGHT UP -->
+    <div class="card">
+      <h2>🧪 Adensamento de Lama (Weight Up)</h2>
+      <div class="grid-2">
+        <div class="form-group"><label>Vol. Sistema (bbl)</label><input type="number" id="wu_vol" value="500" step="any"></div>
+        <div class="form-group">
+          <label>Agente Densificante</label>
+          <select id="wu_agente">
+            <option value="4.2">Barita (SG 4.20)</option>
+            <option value="2.7">Carbonato CaCO₃ (SG 2.70)</option>
+            <option value="5.05">Hematita (SG 5.05)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Peso Atual (ppg)</label><input type="number" id="wu_p1" value="9.5" step="0.1"></div>
+        <div class="form-group"><label>Peso Desejado (ppg)</label><input type="number" id="wu_p2" value="10.2" step="0.1"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcWeightUp()">Calcular Adição</button>
+      <div id="res_wu" class="result-box" style="display:none;">
+        <div class="result-item"><span>Massa de Agente:</span><span class="result-val" id="wu-lb">—</span></div>
+        <div class="result-item"><span>Sacos de 100 lb:</span><span class="result-val info" id="wu-sacos">—</span></div>
+        <div class="result-item"><span>Volume de Agente:</span><span class="result-val" id="wu-vol-ag">—</span></div>
+        <div class="result-item"><span>Volume Final do Sistema:</span><span class="result-val success" id="wu-vol-final">—</span></div>
+      </div>
+    </div>
+
+    <!-- QUÍMICO -->
+    <div class="card">
+      <h2>🧴 Adensamento de Material Químico</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Tipo de Material</label>
+          <select id="qm_tipo" onchange="setQuimico()">
+            <option value="barita">Barita (SG 4.20)</option>
+            <option value="caco3">Carbonato CaCO₃ (SG 2.70)</option>
+            <option value="hematita">Hematita (SG 5.05)</option>
+            <option value="custom">Personalizado</option>
+          </select>
+        </div>
+        <div class="form-group"><label>SG do Material</label><input type="number" id="qm_sg" value="4.2" step="0.01"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Volume de Lama (bbl)</label><input type="number" id="qm_vol" value="300" step="1"></div>
+        <div class="form-group"><label>Peso Atual (ppg)</label><input type="number" id="qm_p1" value="9.5" step="0.1"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Peso Desejado (ppg)</label><input type="number" id="qm_p2" value="10.5" step="0.1"></div>
+        <div class="form-group"><label>Sacos por m³ (kg)</label><input type="number" id="qm_saco_kg" value="25" step="1"></div>
+      </div>
+      <button class="btn btn-primary" onclick="calcQuimico()">Calcular Material Químico</button>
+      <div id="res_quimico" class="result-box" style="display:none;">
+        <div class="result-item"><span>Massa Necessária:</span><span class="result-val" id="qm-lb">—</span></div>
+        <div class="result-item"><span>Sacos de 100 lb:</span><span class="result-val info" id="qm-sacos">—</span></div>
+        <div class="result-item"><span>Em kg:</span><span class="result-val" id="qm-kg">—</span></div>
+        <div class="result-item"><span>Volume de Material:</span><span class="result-val" id="qm-vol-mat">—</span></div>
+        <div class="result-item"><span>Volume Final:</span><span class="result-val success" id="qm-vol-final">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TORQUE -->
+  <div id="torque" class="section">
+    <div class="card">
+      <h2>🔧 Torque de Aperto (Make-up)</h2>
+      <div class="form-group">
+        <label>Tipo de Conexão</label>
+        <select id="tq-tipo" onchange="sugereTorque()">
+          <option value="">— Selecione —</option>
+          <option value="2-3/8 EU">2-3/8" EU (API)</option><option value="2-7/8 EU">2-7/8" EU (API)</option>
+          <option value="3-1/2 EU">3-1/2" EU (API)</option><option value="4-1/2 IEU">4-1/2" IEU (API)</option>
+          <option value="5 IEU">5" IEU (API)</option><option value="5-1/2 IEU">5-1/2" IEU (API)</option>
+          <option value="6-5/8 REG">6-5/8" REG</option><option value="7-5/8 REG">7-5/8" REG</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Torque Recomendado (lb·ft)</label><input type="number" id="tq-recomend" value="0" step="100" oninput="avaliaTorque()"></div>
+        <div class="form-group"><label>Torque Aplicado (lb·ft)</label><input type="number" id="tq-aplicado" value="0" step="100" oninput="avaliaTorque()"></div>
+      </div>
+      <button class="btn btn-primary" onclick="avaliaTorque()">Avaliar Torque</button>
+      <div id="res-torque" class="result-box" style="display:none;">
+        <div class="result-item"><span>Variação:</span><span class="result-val" id="tq-var">—</span></div>
+        <div class="result-item"><span>Percentual do Recomendado:</span><span class="result-val" id="tq-pct">—</span></div>
+        <div class="result-item"><span>Status:</span><span class="result-val" id="tq-status">—</span></div>
+      </div>
+      <div id="alert-torque" class="alert-gain">⚠️ TORQUE FORA DA FAIXA RECOMENDADA (±10%)!</div>
+      <div id="ok-torque" class="alert-ok">✅ Torque dentro da faixa recomendada.</div>
+    </div>
+  </div>
+
+  <!-- HSE -->
+  <div id="hse" class="section">
+    <div class="card">
+      <h2>🦺 Checklist de Segurança (HSE)</h2>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>EPIs completos (capacete, luva, óculos, botina)</span></label>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>Área sinalizada e isolada</span></label>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>Trava de segurança do elevador testada</span></label>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>Comunicação com o sondador OK</span></label>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>Extintores e kit de primeiros socorros</span></label>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>Piso livre de óleo / derramamento</span></label>
+      <label class="check-item"><input type="checkbox" onchange="atualizaHSE()"><span>Iluminação e alarme sonoro testados</span></label>
+      <div class="result-box" style="margin-top:16px;">
+        <div class="result-item"><span>Itens Conformes:</span><span class="result-val success" id="hse-ok">0</span></div>
+        <div class="result-item"><span>Itens Pendentes:</span><span class="result-val danger" id="hse-nok">7</span></div>
+        <div class="result-item"><span>Status Geral:</span><span class="result-val" id="hse-status">⚠️ Pendente</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="resetHSE()" style="margin-top:12px;">🔄 Resetar Checklist</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const state = { stands: { dp: 0, hwdp: 0, dc: 0 }, tally: [] };
+const M_TO_FT = 3.28084;
+const FT_TO_M = 0.3048;
+const BBL_TO_L = 158.987;
+const BBL_TO_GAL = 42;
+
+function openTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* VOLUMES */
+function calcVolumes() {
+  const idPoco = parseFloat(document.getElementById('vol-id-poco').value) || 0;
+  const odCol  = parseFloat(document.getElementById('vol-od-col').value) || 0;
+  const idCol  = parseFloat(document.getElementById('vol-id-col').value) || 0;
+  const profM  = parseFloat(document.getElementById('vol-prof').value) || 0;
+  if (idPoco <= 0 || odCol <= 0 || idCol <= 0 || profM <= 0) return;
+  if (idPoco <= odCol) { alert('ID do poço deve ser maior que o OD da coluna.'); return; }
+
+  const profFt = profM * M_TO_FT;
+  const capAnular = (idPoco * idPoco - odCol * odCol) / 1029.4;
+  const capCol    = (idCol * idCol) / 1029.4;
+  const volAnular = capAnular * profFt;
+  const volColuna = capCol * profFt;
+  const volTotal  = volAnular + volColuna;
+  const areaParede = Math.PI / 4 * (odCol * odCol - idCol * idCol);
+  const volAco = areaParede * profFt * 12 / 9702;
+
+  document.getElementById('v-anular').textContent = volAnular.toFixed(1);
+  document.getElementById('v-coluna').textContent = volColuna.toFixed(1);
+  document.getElementById('v-total').textContent  = volTotal.toFixed(1);
+  document.getElementById('v-aco').textContent    = volAco.toFixed(2);
+  document.getElementById('v-anular-sub').textContent = 'Cap. anular: ' + capAnular.toFixed(4) + ' bbl/ft';
+  document.getElementById('v-coluna-sub').textContent = 'Cap. interna: ' + capCol.toFixed(4) + ' bbl/ft';
+  document.getElementById('v-total-sub').textContent  = 'Total circulante (' + profM.toFixed(0) + ' m)';
+  document.getElementById('v-aco-sub').textContent    = 'Deslocamento do aço';
+  document.getElementById('v-cap-anular').textContent = capAnular.toFixed(4) + ' bbl/ft';
+  document.getElementById('v-cap-col').textContent    = capCol.toFixed(4) + ' bbl/ft';
+  document.getElementById('v-anular-l').textContent = (volAnular * BBL_TO_L).toFixed(0) + ' L';
+  document.getElementById('v-coluna-l').textContent = (volColuna * BBL_TO_L).toFixed(0) + ' L';
+  document.getElementById('v-total-l').textContent  = (volTotal  * BBL_TO_L).toFixed(0) + ' L';
+  document.getElementById('v-anular-gal').textContent = (volAnular * BBL_TO_GAL).toFixed(0) + ' gal';
+  document.getElementById('v-coluna-gal').textContent = (volColuna * BBL_TO_GAL).toFixed(0) + ' gal';
+  document.getElementById('v-total-gal').textContent  = (volTotal  * BBL_TO_GAL).toFixed(0) + ' gal';
+}
+
+/* ESTALEIRO */
+function updateStand(tipo, delta) {
+  if (!state.stands.hasOwnProperty(tipo)) return;
+  state.stands[tipo] = Math.max(0, state.stands[tipo] + delta);
+  document.getElementById('count-' + tipo).textContent = state.stands[tipo];
+  calcTally();
+}
+function resetStands() {
+  state.stands = { dp: 0, hwdp: 0, dc: 0 };
+  ['dp','hwdp','dc'].forEach(t => document.getElementById('count-' + t).textContent = 0);
+  calcTally();
+}
+function calcTally() {
+  const lenDP = parseFloat(document.getElementById('len-dp').value) || 0;
+  const lenDC = parseFloat(document.getElementById('len-dc').value) || 0;
+  const total = state.stands.dp + state.stands.hwdp + state.stands.dc;
+  const comprimento = state.stands.dp * lenDP + state.stands.hwdp * lenDC + state.stands.dc * lenDC;
+  document.getElementById('total-stands').textContent = `${total} seções`;
+  document.getElementById('total-length').textContent =
+    comprimento.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' m';
+  document.getElementById('total-length-ft').textContent =
+    (comprimento * M_TO_FT).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' ft';
+}
+
+/* TALLY */
+function addTubo() {
+  const tipo    = document.getElementById('tl-tipo').value;
+  const comp    = parseFloat(document.getElementById('tl-comp').value) || 0;
+  const od      = parseFloat(document.getElementById('tl-od').value) || 0;
+  const id      = parseFloat(document.getElementById('tl-id').value) || 0;
+  const peso    = parseFloat(document.getElementById('tl-peso').value) || 0;
+  const neckOd  = parseFloat(document.getElementById('tl-neck-od').value) || 0;
+  const neckId  = parseFloat(document.getElementById('tl-neck-id').value) || 0;
+  const qtd     = parseInt(document.getElementById('tl-qtd').value) || 1;
+  const pos     = document.getElementById('tl-pos').value.trim();
+  if (comp <= 0 || od <= 0 || qtd < 1) { alert('Preencha comprimento, OD e quantidade.'); return; }
+  state.tally.push({ tipo, comp, od, id, peso, neckOd, neckId, qtd, pos });
+  renderTally();
+  document.getElementById('tl-qtd').value = 1;
+  document.getElementById('tl-pos').value = '';
+}
+function removerTubo(i) { state.tally.splice(i, 1); renderTally(); }
+function limparTally() { if (!state.tally.length) return; if (!confirm('Limpar todos os itens do tally?')) return; state.tally = []; renderTally(); }
+
+function renderTally() {
+  const body = document.getElementById('tally-body');
+  const foot = document.getElementById('tally-foot');
+  if (!state.tally.length) {
+    body.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:20px;">Nenhum tubo adicionado.</td></tr>';
+    foot.innerHTML = '';
+    document.getElementById('tl-total-m').textContent = '0,00 m';
+    document.getElementById('tl-total-ft').textContent = '0 ft';
+    document.getElementById('tl-total-peso').textContent = '0 lb';
+    document.getElementById('tl-total-vol-int').textContent = '0,00 bbl';
+    document.getElementById('tl-total-vol-aco').textContent = '0,00 bbl';
+    return;
+  }
+  let html = ''; let totalM = 0, totalPeso = 0, totalVolInt = 0, totalVolAco = 0;
+  state.tally.forEach((t, i) => {
+    const subM = t.comp * t.qtd;
+    const subPeso = t.peso * subM * M_TO_FT;
+    const volInt = (t.id > 0 ? (t.id * t.id) / 1029.4 : 0) * (subM * M_TO_FT);
+    const volAco = (t.id > 0 && t.od > t.id) ? (Math.PI / 4 * (t.od * t.od - t.id * t.id)) * (subM * M_TO_FT) * 12 / 9702 : 0;
+    totalM += subM; totalPeso += subPeso; totalVolInt += volInt; totalVolAco += volAco;
+    html += `<tr>
+      <td>${i + 1}</td>
+      <td><strong style="color:var(--primary)">${t.tipo}</strong>${t.pos ? '<br><small style="color:var(--text-muted)">' + t.pos + '</small>' : ''}</td>
+      <td class="num">${t.comp.toFixed(2)}</td><td class="num">${t.qtd}</td>
+      <td class="num">${t.od.toFixed(3)}</td><td class="num">${t.id.toFixed(3)}</td>
+      <td class="num">${t.peso.toFixed(1)}</td>
+      <td class="num">${t.neckOd ? t.neckOd.toFixed(3) : '—'}</td>
+      <td class="num">${t.neckId ? t.neckId.toFixed(3) : '—'}</td>
+      <td class="num" style="color:var(--success)">${subM.toFixed(2)}</td>
+      <td><button class="btn-rm" onclick="removerTubo(${i})" title="Remover">×</button></td>
+    </tr>`;
+  });
+  body.innerHTML = html;
+  foot.innerHTML = `<tr class="tally-total-row"><td colspan="2">TOTAL</td><td></td><td class="num">${state.tally.reduce((s,t) => s + t.qtd, 0)}</td><td colspan="5"></td><td class="num">${totalM.toFixed(2)} m</td><td></td></tr>`;
+  document.getElementById('tl-total-m').textContent = totalM.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
+  document.getElementById('tl-total-ft').textContent = (totalM * M_TO_FT).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' ft';
+  document.getElementById('tl-total-peso').textContent = totalPeso.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + ' lb (' + (totalPeso / 2204.62).toFixed(1) + ' ton)';
+  document.getElementById('tl-total-vol-int').textContent = totalVolInt.toFixed(2) + ' bbl';
+  document.getElementById('tl-total-vol-aco').textContent = totalVolAco.toFixed(2) + ' bbl';
+}
+
+/* TANQUES */
+const TANKS = [
+  { id: 1, cap: 44 }, { id: 2, cap: 50 }, { id: 3, cap: 70 }, { id: 4, cap: 70 },
+  { id: 5, cap: 70 }, { id: 6, cap: 80 }, { id: 7, cap: 80 }, { id: 8, cap: 60 }
+];
+const TANKS_CAP_TOTAL = TANKS.reduce((s, t) => s + t.cap, 0);
+
+function updateTank(id) {
+  const slider = document.getElementById(`tank${id}-lvl`);
+  const pct    = parseFloat(slider.value) || 0;
+  const cap    = TANKS.find(t => t.id === id).cap;
+  const vol    = cap * (pct / 100);
+  document.getElementById(`tank${id}-pct`).textContent = pct.toFixed(0) + '%';
+  document.getElementById(`tank${id}-vol`).textContent = vol.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' bbl';
+  slider.style.background = `linear-gradient(90deg, var(--primary) 0%, var(--primary) ${pct}%, #334155 ${pct}%)`;
+  atualizaTotaisTanks();
+}
+
+function atualizaTotaisTanks() {
+  let volTotal = 0, somaPct = 0;
+  TANKS.forEach(t => {
+    const pct = parseFloat(document.getElementById(`tank${t.id}-lvl`).value) || 0;
+    volTotal += t.cap * (pct / 100);
+    somaPct  += pct;
+  });
+  const livre = TANKS_CAP_TOTAL - volTotal;
+  const nivelMedio = somaPct / TANKS.length;
+  document.getElementById('tanks-cap-total').textContent = TANKS_CAP_TOTAL.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) + ' bbl';
+  document.getElementById('tanks-vol-total').textContent = volTotal.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' bbl';
+  document.getElementById('tanks-vol-livre').textContent = livre.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' bbl';
+  document.getElementById('tanks-nivel-medio').textContent = nivelMedio.toFixed(1) + '%';
+}
+function resetTanks() { TANKS.forEach(t => { document.getElementById(`tank${t.id}-lvl`).value = 100; updateTank(t.id); }); }
+function zerarTanks() { TANKS.forEach(t => { document.getElementById(`tank${t.id}-lvl`).value = 0; updateTank(t.id); }); }
+
+function calcTanques() {
+  const qtd = parseFloat(document.getElementById('tq-qtd').value) || 0;
+  const vol = parseFloat(document.getElementById('tq-vol').value) || 0;
+  const nivel = parseFloat(document.getElementById('tq-nivel').value) || 0;
+  const lim = parseFloat(document.getElementById('tq-limite').value) || 0;
+  const prev = parseFloat(document.getElementById('tq-prev').value) || 0;
+  const total = qtd * vol;
+  const atual = total * (nivel / 100);
+  const variacao = atual - prev;
+  const livre = total - atual;
+  document.getElementById('res-tanques').style.display = 'block';
+  document.getElementById('tq-total').textContent = total.toFixed(1) + ' bbl';
+  document.getElementById('tq-atual').textContent = atual.toFixed(1) + ' bbl';
+  document.getElementById('tq-livre').textContent = livre.toFixed(1) + ' bbl';
+  const varEl = document.getElementById('tq-var');
+  varEl.textContent = (variacao >= 0 ? '+' : '') + variacao.toFixed(1) + ' bbl';
+  varEl.className = 'result-val ' + (Math.abs(variacao) > lim ? 'danger' : 'success');
+  const alertG = document.getElementById('alert-tanque');
+  const okBox = document.getElementById('ok-tanque');
+  if (Math.abs(variacao) > lim && lim > 0) { alertG.classList.add('show'); okBox.classList.remove('show'); }
+  else { alertG.classList.remove('show'); okBox.classList.add('show'); }
+}
+
+/* BOMBAS */
+function calcBombas() {
+  const D = parseFloat(document.getElementById('bp-diam').value) || 0;
+  const L = parseFloat(document.getElementById('bp-curso').value) || 0;
+  const spm = parseFloat(document.getElementById('bp-spm').value) || 0;
+  const ef = parseFloat(document.getElementById('bp-ef').value) || 0;
+  if (D <= 0 || L <= 0 || spm <= 0 || ef <= 0) return;
+  const descGal = (Math.PI / 4) * D * D * L * 3 / 231;
+  const descBbl = descGal / 42;
+  const qTeorica = descBbl * spm;
+  const qReal = qTeorica * (ef / 100);
+  const tempoBbl = qReal > 0 ? (1 / qReal) : 0;
+  document.getElementById('res-bombas').style.display = 'block';
+  document.getElementById('bp-desc').textContent = descGal.toFixed(2) + ' gal (' + descBbl.toFixed(4) + ' bbl)';
+  document.getElementById('bp-vazao').textContent = qTeorica.toFixed(2) + ' bbl/min';
+  document.getElementById('bp-vazao-real').textContent = qReal.toFixed(2) + ' bbl/min (' + (qReal * 42).toFixed(1) + ' gpm)';
+  document.getElementById('bp-tempo-bbl').textContent = tempoBbl.toFixed(2) + ' min';
+}
+
+/* RETORNO */
+function calcRetorno() {
+  const id = parseFloat(document.getElementById('lag_id').value) || 0;
+  const od = parseFloat(document.getElementById('lag_od').value) || 0;
+  const idCol = parseFloat(document.getElementById('lag_id_col').value) || 0;
+  const profM = parseFloat(document.getElementById('lag_prof').value) || 0;
+  const gpm = parseFloat(document.getElementById('lag_gpm').value) || 0;
+  if (!id || !od || !idCol || !profM || !gpm) return;
+  if (id <= od) { alert('ID do poço deve ser maior que o OD da coluna.'); return; }
+  const profFt = profM * M_TO_FT;
+  const capAnular = (id * id - od * od) / 1029.4;
+  const capCol = (idCol * idCol) / 1029.4;
+  const volAnular = capAnular * profFt;
+  const volCol = capCol * profFt;
+  const volTotal = volAnular + volCol;
+  const lagAnular = (volAnular * 42) / gpm;
+  const lagColuna = (volCol * 42) / gpm;
+  const ciclo = lagAnular + lagColuna;
+  const stkAnular = volAnular / 0.117;
+  const stkCiclo = volTotal / 0.117;
+  function fmt(min) { const m = Math.floor(min); const s = Math.round((min - m) * 60); return `${m} min ${s.toString().padStart(2,'0')} s`; }
+  document.getElementById('res-retorno').style.display = 'block';
+  document.getElementById('rt-lag-anular').textContent = fmt(lagAnular);
+  document.getElementById('rt-lag-col').textContent = fmt(lagColuna);
+  document.getElementById('rt-lag-ciclo').textContent = fmt(ciclo);
+  document.getElementById('rt-stk-anular').textContent = stkAnular.toFixed(0) + ' stk';
+  document.getElementById('rt-stk-ciclo').textContent = stkCiclo.toFixed(0) + ' stk';
+}
+
+/* REOLOGIA */
+function calcReologia() {
+  const r600 = parseFloat(document.getElementById('r600').value) || 0;
+  const r300 = parseFloat(document.getElementById('r300').value) || 0;
+  const r6 = parseFloat(document.getElementById('r6').value) || 0;
+  const r3 = parseFloat(document.getElementById('r3').value) || 0;
+  if (r600 <= 0 || r300 <= 0) { alert('Informe pelo menos 600 e 300 rpm.'); return; }
+  const av = r600 / 2;
+  const pv = r600 - r300;
+  const yp = r300 - pv;
+  const n = Math.log10(r600 / r300) / Math.log10(2);
+  const kAPI = (r300 / Math.pow(300, n)) * 100;
+  let classif = '';
+  if (n < 0.5) classif = 'Shear-Thinning forte';
+  else if (n < 0.7) classif = 'Shear-Thinning moderado';
+  else if (n < 0.9) classif = 'Quase-newtoniano';
+  else if (n <= 1.0) classif = 'Newtoniano (aprox.)';
+  else classif = 'Shear-Thickening (dilatante)';
+  const gel10s = r3; const gel10min = r6; const gelRatio = gel10s > 0 ? (gel10min / gel10s) : 0;
+  const ev = r300 / 2; const ypPv = pv > 0 ? (yp / pv) : 0;
+  document.getElementById('res_reo').style.display = 'block';
+  document.getElementById('reo-av').textContent = av.toFixed(1) + ' cP';
+  document.getElementById('reo-pv').textContent = pv.toFixed(1) + ' cP';
+  document.getElementById('reo-yp').textContent = yp.toFixed(1) + ' lb/100ft²';
+  document.getElementById('reo-n').textContent = n.toFixed(2);
+  document.getElementById('reo-k').textContent = kAPI.toFixed(2) + ' lb·s^n/100ft²';
+  document.getElementById('reo-classif').textContent = classif;
+  document.getElementById('reo-gel10s').textContent = gel10s.toFixed(1) + ' lb/100ft²';
+  document.getElementById('reo-gel10m').textContent = gel10min.toFixed(1) + ' lb/100ft²';
+  document.getElementById('reo-gel-ratio').textContent = gelRatio.toFixed(2);
+  document.getElementById('reo-ev').textContent = ev.toFixed(1) + ' cP';
+  document.getElementById('reo-yp-pv').textContent = ypPv.toFixed(2);
+}
+
+/* ⭐ KILL SHEET COM FÓRMULAS DA EBS (CHOKE E FRATURA) */
+function calcKill() {
+  const pm    = parseFloat(document.getElementById('kc_mw').value) || 0;
+  const tvdM  = parseFloat(document.getElementById('kc_tvd').value) || 0;
+  const sidpp = parseFloat(document.getElementById('kc_sidpp').value) || 0;
+  const scr   = parseFloat(document.getElementById('kc_scr').value) || 0;
+  const ptbop = parseFloat(document.getElementById('kc_ptbop').value) || 0;
+  const pmaxcsg = parseFloat(document.getElementById('kc_pmaxcsg').value) || 0;
+  const pf    = parseFloat(document.getElementById('kc_pf').value) || 0;
+  const sapM  = parseFloat(document.getElementById('kc_sapato').value) || 0;
+
+  if (!pm || !tvdM || !sidpp || !scr) { alert('Preencha os valores principais do kill sheet.'); return; }
+
+  const tvdFt = tvdM * M_TO_FT;
+  const gradOriginal = pm * 0.052;
+  const bhp          = gradOriginal * tvdFt + sidpp;
+  const gradKill     = bhp / tvdFt;
+  const mwKill       = gradKill / 0.052;
+  const icp          = scr + sidpp;
+  const fcp          = scr * (mwKill / pm);
+  const aumento      = mwKill - pm;
+
+  const gradOriginalM = gradOriginal * FT_TO_M;
+  const gradKillM     = gradKill * FT_TO_M;
+
+  document.getElementById('res_kill').style.display = 'block';
+  document.getElementById('k-tvd').textContent = tvdM.toFixed(0) + ' m (' + tvdFt.toFixed(0) + ' ft)';
+  document.getElementById('k-grad-orig').textContent = gradOriginalM.toFixed(3) + ' psi/m';
+  document.getElementById('k-bhp').textContent = bhp.toFixed(0) + ' psi';
+  document.getElementById('k-grad-kill').textContent = gradKillM.toFixed(3) + ' psi/m';
+  document.getElementById('k-mw-kill').textContent = mwKill.toFixed(2) + ' ppg';
+  document.getElementById('k-aumento').textContent = '+' + aumento.toFixed(2) + ' ppg';
+  document.getElementById('k-icp').textContent = icp.toFixed(0) + ' psi';
+  document.getElementById('k-fcp').textContent = fcp.toFixed(0) + ' psi';
+
+  /* ======= ANÁLISE DE CHOKE E FRATURA (Fórmulas EBS) ======= */
+  const fracBlock = document.getElementById('frac-block');
+  const alertKill = document.getElementById('alert-kill');
+  const okKill    = document.getElementById('ok-kill');
+
+  if (pf > 0 && sapM > 0 && ptbop > 0 && pmaxcsg > 0) {
+    fracBlock.style.display = 'block';
+
+    // 1. Máx. Pressão no Choke - Equipamento = Min( Pt.BOP ; Pmax,csg )
+    const pmaxEquip = Math.min(ptbop, pmaxcsg);
+
+    // 2. Máx. Pressão no Choke - Fratura do Sapato = 0,17 × ( PF − PM ) × Dv,csg
+    // Onde 0,17 é o fator da EBS para converter ppg * m em psi
+    const pmaxFratura = 0.17 * (pf - pm) * sapM;
+
+    document.getElementById('frac-pmax-eq').textContent = pmaxEquip.toFixed(0) + ' psi';
+    document.getElementById('frac-pmax-fratura').textContent = pmaxFratura.toFixed(0) + ' psi';
+
+    const statusEl = document.getElementById('frac-status');
+
+    if (pmaxFratura <= 0) {
+      statusEl.textContent = '❌ ERRO: PF deve ser maior que PM';
+      statusEl.className = 'result-val danger';
+      alertKill.classList.add('show');
+      okKill.classList.remove('show');
+    } else if (pmaxFratura < pmaxEquip) {
+      statusEl.textContent = '⚠️ Atenção: O limitante é a FRATURA';
+      statusEl.className = 'result-val info';
+      alertKill.classList.remove('show');
+      okKill.classList.add('show');
+    } else {
+      statusEl.textContent = '✅ Seguro: O limitante é o EQUIPAMENTO';
+      statusEl.className = 'result-val success';
+      alertKill.classList.remove('show');
+      okKill.classList.add('show');
+    }
+
+  } else {
+    fracBlock.style.display = 'none';
+    alertKill.classList.remove('show');
+    okKill.classList.remove('show');
+  }
+}
+
+/* WEIGHT UP */
+function calcWeightUp() {
+  const vol = parseFloat(document.getElementById('wu_vol').value);
+  const sg  = parseFloat(document.getElementById('wu_agente').value);
+  const w1  = parseFloat(document.getElementById('wu_p1').value);
+  const w2  = parseFloat(document.getElementById('wu_p2').value);
+  if (!vol || !sg || !w1 || !w2 || w2 <= w1) { alert('Verifique os valores. O peso desejado deve ser maior que o atual.'); return; }
+  const sgWt = 8.33 * sg;
+  const lbAgente = (vol * sgWt * (w2 - w1)) / (sgWt - w2);
+  const sacos = lbAgente / 100;
+  const volAgenteBbl = lbAgente / (sg * 8.33 * 42);
+  const volFinal = vol + volAgenteBbl;
+  document.getElementById('res_wu').style.display = 'block';
+  document.getElementById('wu-lb').textContent = lbAgente.toFixed(1) + ' lb';
+  document.getElementById('wu-sacos').textContent = sacos.toFixed(1) + ' sacos';
+  document.getElementById('wu-vol-ag').textContent = volAgenteBbl.toFixed(2) + ' bbl';
+  document.getElementById('wu-vol-final').textContent = volFinal.toFixed(2) + ' bbl';
+}
+
+/* QUÍMICO */
+function setQuimico() {
+  const tipo = document.getElementById('qm_tipo').value;
+  const sg = document.getElementById('qm_sg');
+  if (tipo === 'barita') sg.value = '4.20';
+  if (tipo === 'caco3') sg.value = '2.70';
+  if (tipo === 'hematita') sg.value = '5.05';
+}
+function calcQuimico() {
+  const sg = parseFloat(document.getElementById('qm_sg').value) || 0;
+  const vol = parseFloat(document.getElementById('qm_vol').value) || 0;
+  const w1 = parseFloat(document.getElementById('qm_p1').value) || 0;
+  const w2 = parseFloat(document.getElementById('qm_p2').value) || 0;
+  const sacoKg = parseFloat(document.getElementById('qm_saco_kg').value) || 25;
+  if (!sg || !vol || !w1 || !w2 || w2 <= w1) { alert('Verifique os valores. O peso desejado deve ser maior que o atual.'); return; }
+  const sgWt = 8.33 * sg;
+  const lbMat = (vol * sgWt * (w2 - w1)) / (sgWt - w2);
+  const sacos100lb = lbMat / 100;
+  const kg = lbMat * 0.453592;
+  const sacosComerciais = kg / sacoKg;
+  const volMatBbl = lbMat / (sg * 8.33 * 42);
+  const volFinal = vol + volMatBbl;
+  document.getElementById('res_quimico').style.display = 'block';
+  document.getElementById('qm-lb').textContent = lbMat.toFixed(1) + ' lb';
+  document.getElementById('qm-sacos').textContent = sacos100lb.toFixed(1) + ' sacos (100 lb) | ' + sacosComerciais.toFixed(1) + ' sacos de ' + sacoKg + ' kg';
+  document.getElementById('qm-kg').textContent = kg.toFixed(1) + ' kg';
+  document.getElementById('qm-vol-mat').textContent = volMatBbl.toFixed(2) + ' bbl';
+  document.getElementById('qm-vol-final').textContent = volFinal.toFixed(2) + ' bbl';
+}
+
+/* TORQUE */
+const torqueRef = { "2-3/8 EU": 2500, "2-7/8 EU": 4500, "3-1/2 EU": 7000, "4-1/2 IEU": 14000, "5 IEU": 18000, "5-1/2 IEU": 22000, "6-5/8 REG": 30000, "7-5/8 REG": 45000 };
+function sugereTorque() {
+  const tipo = document.getElementById('tq-tipo').value;
+  const tq = document.getElementById('tq-recomend');
+  if (torqueRef[tipo]) { tq.value = torqueRef[tipo]; document.getElementById('tq-aplicado').value = torqueRef[tipo]; avaliaTorque(); }
+}
+function avaliaTorque() {
+  const rec = parseFloat(document.getElementById('tq-recomend').value) || 0;
+  const app = parseFloat(document.getElementById('tq-aplicado').value) || 0;
+  if (rec <= 0) return;
+  const variacao = app - rec;
+  const pct = (variacao / rec) * 100;
+  const dentro = Math.abs(pct) <= 10;
+  document.getElementById('res-torque').style.display = 'block';
+  const varEl = document.getElementById('tq-var');
+  varEl.textContent = (variacao >= 0 ? '+' : '') + variacao.toFixed(0) + ' lb·ft';
+  varEl.className = 'result-val ' + (dentro ? 'success' : 'danger');
+  document.getElementById('tq-pct').textContent = pct.toFixed(1) + ' %';
+  const statusEl = document.getElementById('tq-status');
+  statusEl.textContent = dentro ? '✅ Dentro da faixa' : '⚠️ Fora da faixa';
+  statusEl.className = 'result-val ' + (dentro ? 'success' : 'danger');
+  const alertT = document.getElementById('alert-torque');
+  const okT = document.getElementById('ok-torque');
+  if (dentro) { alertT.classList.remove('show'); okT.classList.add('show'); }
+  else { alertT.classList.add('show'); okT.classList.remove('show'); }
+}
+
+/* HSE */
+function atualizaHSE() {
+  const checks = document.querySelectorAll('#hse input[type="checkbox"]');
+  const total = checks.length;
+  let ok = 0;
+  checks.forEach(c => { if (c.checked) ok++; });
+  const pend = total - ok;
+  document.getElementById('hse-ok').textContent = ok;
+  document.getElementById('hse-nok').textContent = pend;
+  const statusEl = document.getElementById('hse-status');
+  if (ok === total) { statusEl.textContent = '✅ TUDO CONFORME'; statusEl.className = 'result-val success'; }
+  else if (ok >= total / 2) { statusEl.textContent = '⚠️ PARCIAL'; statusEl.className = 'result-val info'; }
+  else { statusEl.textContent = '❌ PENDENTE'; statusEl.className = 'result-val danger'; }
+}
+function resetHSE() { document.querySelectorAll('#hse input[type="checkbox"]').forEach(c => c.checked = false); atualizaHSE(); }
+
+/* INIT */
+document.addEventListener('DOMContentLoaded', () => {
+  calcVolumes();
+  calcTally();
+  renderTally();
+  TANKS.forEach(t => updateTank(t.id));
+  calcTanques();
+  calcBombas();
+  calcRetorno();
+  calcReologia();
+  calcKill();
+  atualizaHSE();
+});
+</script>
+</body>
+</html>
